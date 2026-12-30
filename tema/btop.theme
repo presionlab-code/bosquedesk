@@ -1,0 +1,66 @@
+# Bosque: del ciruela al sol
+
+theme[main_bg]="#260b20"
+theme[main_fg]="#ffefdf"
+theme[title]="#ffc247"
+theme[hi_fg]="#ff6a45"
+theme[selected_bg]="#5a2447"
+theme[selected_fg]="#fff4e9"
+theme[inactive_fg]="#7a3f5e"
+theme[graph_text]="#ff8a3c"
+theme[meter_bg]="#321128"
+theme[proc_misc]="#ff8a3c"
+
+# Marcos de las cajas: gris, salvo procesos con el acento
+theme[cpu_box]="#5a2447"
+theme[mem_box]="#5a2447"
+theme[net_box]="#5a2447"
+theme[proc_box]="#5a2447"
+theme[div_line]="#321128"
+
+# Temperatura: gris a rojo
+theme[temp_start]="#a07a8c"
+theme[temp_mid]="#ff8a3c"
+theme[temp_end]="#ff6a45"
+
+# CPU: gris oscuro a rojo
+theme[cpu_start]="#7a3f5e"
+theme[cpu_mid]="#ff8a3c"
+theme[cpu_end]="#ff6a45"
+
+# Memoria / disco
+theme[free_start]="#7a3f5e"
+theme[free_mid]="#a07a8c"
+theme[free_end]="#ff8a3c"
+theme[cached_start]="#7a3f5e"
+theme[cached_mid]="#a07a8c"
+theme[cached_end]="#ff8a3c"
+theme[available_start]="#a07a8c"
+theme[available_mid]="#ff8a3c"
+theme[available_end]="#ffefdf"
+theme[used_start]="#a81e3e"
+theme[used_mid]="#e0403a"
+theme[used_end]="#ff6a45"
+
+# Red: descarga en gris, subida en rojo
+theme[download_start]="#7a3f5e"
+theme[download_mid]="#ff8a3c"
+theme[download_end]="#ffc247"
+theme[upload_start]="#a81e3e"
+theme[upload_mid]="#e0403a"
+theme[upload_end]="#ff6a45"
+
+# Procesos
+theme[process_start]="#a07a8c"
+theme[process_mid]="#ff8a3c"
+theme[process_end]="#ff6a45"
+
+# Gradiente general (fondo a primer plano)
+theme[gradient_color_0]="#260b20"
+theme[gradient_color_1]="#321128"
+theme[gradient_color_2]="#5a2447"
+theme[gradient_color_3]="#7a3f5e"
+theme[gradient_color_4]="#a07a8c"
+theme[gradient_color_5]="#ff8a3c"
+theme[gradient_color_6]="#ffefdf"
+theme[gradient_color_7]="#ffc247"

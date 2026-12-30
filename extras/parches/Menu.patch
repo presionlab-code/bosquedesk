@@ -1,0 +1,200 @@
+--- a/Menu.qml	2026-12-30 13:22:51.231759631 -0400
++++ b/Menu.qml	2026-12-30 13:22:51.309129330 -0400
+@@ -123,10 +123,33 @@
+   // Bound to the central [menu] section in shell.toml via Commons.Color.qml.
+   // Each color already includes its alpha companion (composed in the
+   // singleton), so consumers can drop them straight into a Rectangle.
++  // Bosquedesk: el menú ancho del concepto, con Red Hat Display e íconos apagados.
++  // Con cualquier otro tema queda igual que el de Omarchy.
++  readonly property bool bosque: Qt.colorEqual(Commons.Color.accent, "#ff6a45")
++  readonly property color iconColor: bosque ? "#a07a8c" : foreground
++  readonly property string textFamily: bosque ? "Red Hat Display" : fontFamily
++  readonly property int textSize: bosque ? Style.space(17) : Style.font.heading
++  // Bosquedesk: SUPER + espacio enseña solo el buscador, en el centro. Al escribir, los resultados
++  // salen debajo; con la flecha abajo se abre el menú completo en su lugar de siempre y la barra
++  // ya no se mueve de ahí.
++  property bool searchOnly: false
++  readonly property bool compact: searchOnly && mode === "menu" && activeMenu === "root" && !filterText.trim()
++  function expandMenu() {
++    panel.cardTop = -1
++    panel.maxRowsHeight = -1
++    panel.sliding = true
++    slideEnd.restart()
++    root.searchOnly = false
++    root.selectedIndex = 0
++    root.settleCursor()
++    root.disarmPointer()
++    panel.freezeCardTop()
++    root.revealCursor()
++  }
+   property color background: Commons.Color.menu.background
+   property color foreground: Commons.Color.menu.text
+   property color border: Commons.Color.menu.border
+-  property var borderSpec: Border.surfaceSpec("menu", "border", border, Math.max(1, Style.space(2)))
++  property var borderSpec: Border.surfaceSpec("menu", "border", border, bosque ? 1 : Math.max(1, Style.space(2)))
+   property color scrim: Commons.Color.menu.scrim
+   property color selectedBackground: Commons.Color.menu.selectedBackground
+   property color selectedText: Commons.Color.menu.selectedText
+@@ -149,11 +172,13 @@
+   property int layoutSerial: 0
+   // Menus whose rows carry long labels get the wide card.
+   readonly property var wideMenus: ({ "trigger.capture.screenrecord": true, "appearance.font": true, "update.kernel": true })
+-  property int cardWidth: Math.min(root.dmenuActive ? Style.space(root.dmenuWidth) : (root.wideMenus[root.activeMenu] === true ? Style.space(520) : Style.space(300)), panel.width - Style.gapsOut * 2)
++  property int cardWidth: Math.min(root.dmenuActive ? Style.space(root.dmenuWidth) : (root.wideMenus[root.activeMenu] === true ? Style.space(bosque ? 600 : 520) : Style.space(bosque ? 600 : 300)), panel.width - Style.gapsOut * 2)
+   property int visibleRowsHeight: root.dmenuActive ? dmenuRowListHeight(layoutSerial, filterText) : rowListHeight(layoutSerial, filterText, searchDivider)
+   property int cardHeight: root.dmenuActive
+     ? Math.min(contentMargin * 2 + headerHeight + (mode === "input" ? 0 : contentSpacing + visibleRowsHeight), panel.height - Style.gapsOut * 2)
++    : compact ? compactHeight
+     : Math.min(contentMargin * 2 + headerHeight + contentSpacing + visibleRowsHeight, panel.height - Style.gapsOut * 2)
++  readonly property int compactHeight: contentMargin * 2 + headerHeight
+ 
+   function finishRequest(selection) {
+     if (!root.requestActive || !root.doneFile) {
+@@ -209,7 +234,7 @@
+   // Uses panel.cardTop rather than effectiveCardTop: the centered top is
+   // derived from the card height, which this value feeds.
+   function availableRowsHeight() {
+-    var top = panel.cardTop >= 0 ? panel.cardTop : Style.gapsOut
++    var top = root.searchOnly ? panel.searchTop : (panel.cardTop >= 0 ? panel.cardTop : Style.gapsOut)
+     var available = panel.height - top - Style.gapsOut - root.contentMargin * 2 - root.headerHeight - root.contentSpacing
+     // The starting menu sets the ceiling along with the offset: drilling into
+     // a longer submenu scrolls behind the fold instead of growing the card.
+@@ -1030,6 +1055,10 @@
+     altHeld = false
+     requestSerial += 1
+     mode = "menu"
++    panel.sliding = false
++    panel.cardTop = -1
++    panel.maxRowsHeight = -1
++    searchOnly = initialMenu === "root"
+     requestActive = false
+     selectionFile = ""
+     doneFile = ""
+@@ -1053,6 +1082,7 @@
+ 
+   function openDmenu(payload) {
+     requestSerial += 1
++    searchOnly = false
+     mode = payload.mode === "input" ? "input" : "select"
+     dmenuPrompt = String(payload.prompt || (mode === "input" ? Commons.I18n.t("menu.inputPrompt") : Commons.I18n.t("menu.selectPrompt")))
+     dmenuOptions = Array.isArray(payload.options) ? payload.options : []
+@@ -1100,6 +1130,7 @@
+   function openKeybindings() {
+     altHeld = false
+     requestSerial += 1
++    searchOnly = false
+     mode = "keybindings"
+     dmenuPrompt = root.keybindingsTitle()
+     dmenuOptions = root.keybindingsOptions
+@@ -1480,8 +1511,13 @@
+     property int cardTop: -1
+     property int maxRowsHeight: -1
+     readonly property int centeredTop: Math.max(Style.gapsOut, Math.round((height - root.cardHeight) / 2))
+-    readonly property int effectiveCardTop: cardTop >= 0 ? cardTop : centeredTop
++    readonly property int searchTop: Math.round((height - root.compactHeight) / 2)
++    readonly property int effectiveCardTop: root.searchOnly ? searchTop : (cardTop >= 0 ? cardTop : centeredTop)
++    // Solo el paso del buscador al menú completo se desliza; lo demás sigue siendo inmediato.
++    property bool sliding: false
++    Timer { id: slideEnd; interval: 240; onTriggered: panel.sliding = false }
+     function freezeCardTop() {
++      if (root.searchOnly) return
+       if (root.mode === "keybindings" && !root.keybindingsLoaded) return
+       if (shown && cardTop < 0) {
+         cardTop = effectiveCardTop
+@@ -1508,6 +1544,9 @@
+       radius: root.cornerRadius
+       anchors.horizontalCenter: parent.horizontalCenter
+       y: panel.effectiveCardTop
++      clip: panel.sliding
++      Behavior on y { enabled: panel.sliding; NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
++      Behavior on height { enabled: panel.sliding; NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+       color: root.background
+       borderSpec: root.borderSpec
+       padding: root.contentMargin
+@@ -1542,6 +1581,19 @@
+             return
+           }
+ 
++          // Con el buscador solo no hay filas a la vista: nada que elegir, abrir ni borrar.
++          if (root.compact) {
++            if (event.key === Qt.Key_Down) {
++              root.expandMenu()
++              event.accepted = true
++              return
++            }
++            if ([Qt.Key_Up, Qt.Key_PageUp, Qt.Key_PageDown, Qt.Key_Return, Qt.Key_Enter, Qt.Key_Delete, Qt.Key_Left, Qt.Key_Right].indexOf(event.key) !== -1) {
++              event.accepted = true
++              return
++            }
++          }
++
+           if (event.key === Qt.Key_Delete) {
+             root.requestDeleteSelected()
+             event.accepted = true
+@@ -1611,6 +1663,13 @@
+           radius: root.cornerRadius
+           color: "transparent"
+ 
++          Rectangle {
++            visible: root.bosque && !root.compact
++            anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
++            height: 1
++            color: Util.alpha(root.foreground, 0.1)
++          }
++
+           PanelActionButton {
+             id: backButton
+             visible: root.activeMenu !== "root"
+@@ -1636,8 +1695,8 @@
+             // Input-method commits bypass key handling, so the dialog has to refuse them here.
+             readOnly: root.deleteConfirmOpen
+             color: root.foreground
+-            font.family: root.fontFamily
+-            font.pixelSize: Style.font.heading
++            font.family: root.textFamily
++            font.pixelSize: root.textSize
+             onTextChanged: if (text !== root.filterText) root.setFilter(text)
+           }
+ 
+@@ -1646,17 +1705,18 @@
+             anchors.fill: filterInput
+             verticalAlignment: Text.AlignVCenter
+             visible: !root.filterText && !filterInput.preeditText
+-            text: root.dmenuActive ? (root.dmenuPrompt + "…") : ((root.item(root.activeMenu) ? (root.item(root.activeMenu).title || root.item(root.activeMenu).label) : "Go") + "…")
++            text: root.dmenuActive ? (root.dmenuPrompt + "…") : ((root.item(root.activeMenu) ? (root.item(root.activeMenu).title || root.item(root.activeMenu).label) : "Go") + "…").replace(/^.*$/, function(t) { return root.bosque && !root.dmenuActive && root.activeMenu === "root" ? Commons.I18n.t("common.search", "Search").replace(/[.…]+$/, "") + "…" : t })
+             color: root.foreground
+             opacity: 0.58
+-            font.family: root.fontFamily
+-            font.pixelSize: Style.font.heading
++            font.family: root.textFamily
++            font.pixelSize: root.textSize
+             elide: Text.ElideRight
+           }
+ 
+         }
+ 
+         Item {
++          visible: !root.compact
+           width: parent.width
+           height: root.visibleRowsHeight
+ 
+@@ -1743,7 +1803,7 @@
+                 visible: row.hasIcon && !row.isApp
+                 readonly property string glyphFont: row.altVariant ? row.altVariant.iconFont : row.iconFont
+                 text: row.altVariant ? row.altVariant.icon : row.icon
+-                color: row.hasCursor ? root.selectedText : root.foreground
++                color: row.hasCursor ? root.selectedText : root.iconColor
+                 font.family: glyphFont.length > 0 ? glyphFont : root.fontFamily
+                 font.pixelSize: Style.font.iconLarge
+                 width: Style.space(36)
+@@ -1800,8 +1860,8 @@
+                   width: parent.width
+                   text: row.altVariant ? root.labelFor(row.altVariant) : row.label
+                   color: row.hasCursor ? root.selectedText : root.foreground
+-                  font.family: root.fontFamily
+-                  font.pixelSize: Style.font.heading
++                  font.family: root.textFamily
++                  font.pixelSize: root.textSize
+                   font.weight: Font.Medium
+                   elide: Text.ElideRight
+                 }

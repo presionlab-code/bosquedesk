@@ -1,0 +1,13 @@
+# Bosque: devuelve Plymouth a Bosque después de que omarchy-settings
+# lo cambie al tema de Omarchy.
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = omarchy-settings
+Target = plymouth
+
+[Action]
+Description = Bosque: manteniendo el arranque...
+When = PostTransaction
+Exec = /usr/local/bin/bosque-plymouth

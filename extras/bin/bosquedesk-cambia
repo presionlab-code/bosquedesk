@@ -1,0 +1,28 @@
+#!/bin/bash
+# Al entrar a Bosquedesk guarda los ajustes que no viven en el tema y pone los suyos; al salir los devuelve.
+# Lo llama Omarchy con el nombre del tema nuevo (hook theme-set).
+set -uo pipefail
+casa="$HOME/.local/share/bosquedesk/repo/extras"; g="$HOME/.local/state/bosquedesk/guardado"
+mkdir -p "${g%/*}"; exec 9>"${g%/*}/turno"; flock -w 30 9 # Omarchy puede llamarlo dos veces a la vez
+archivos=(.config/starship.toml .config/eza/theme.yml)
+if [[ ${1:-} == bosquedesk ]]; then
+  if [[ ! -d $g ]]; then
+    n=$(mktemp -d -p "$(mkdir -p "$(dirname "$g")" && dirname "$g")")
+    omarchy bar background >"$n/barra"
+    omarchy-icons-current --id >"$n/iconos"
+    for a in "${archivos[@]}"; do [[ -f $HOME/$a ]] && install -D "$HOME/$a" "$n/$a"; done
+    mv "$n" "$g"
+    omarchy bar background none
+    omarchy icons set bosquedesk
+    install -D "$casa/starship.toml" "$HOME/.config/starship.toml"
+    install -D "$casa/eza.yml" "$HOME/.config/eza/theme.yml"
+  fi
+  # Omarchy pone Adwaita en cada cambio de tema: aquí van las carpetas
+  gsettings set org.gnome.desktop.interface icon-theme Bosquedesk
+  "$HOME/.local/bin/bosquedesk-cielo" --ya
+elif [[ -d $g ]]; then
+  b=$(<"$g/barra"); omarchy bar background "${b:-none}"
+  omarchy icons set "$(<"$g/iconos")"
+  for a in "${archivos[@]}"; do if [[ -f $g/$a ]]; then install "$g/$a" "$HOME/$a"; else rm -f "$HOME/$a"; fi; done
+  rm -rf "$g" "$HOME/.local/state/bosquedesk/momento"
+fi

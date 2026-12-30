@@ -1,0 +1,7 @@
+#!/bin/bash
+# Bosque: al apagar, Omarchy enseña su ícono un momento. Mientras el tema sea Bosque,
+# en su lugar va el paisaje de día, el mismo cuadro con que empieza el anochecer.
+d=/var/lib/omarchy/login; mia=/usr/local/share/bosque/atardecer.png
+[[ -f $mia ]] && grep -qx 'background=#260b20' "$d/colors" 2>/dev/null || exit 0
+cmp -s "$mia" "$d/shutdown.png" && exit 0
+t=$(mktemp "$d/.bosque.XXXXXX") && install -m644 "$mia" "$t" && mv -fT "$t" "$d/shutdown.png"

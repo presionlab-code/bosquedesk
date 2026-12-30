@@ -1,0 +1,6 @@
+[Unit]
+Description=Bosque: vigila la imagen de apagado de Omarchy
+[Path]
+PathChanged=/var/lib/omarchy/login
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,5 @@
+[Unit]
+Description=Bosque: el paisaje en lugar del ícono de Omarchy al apagar
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/bosque-apagado

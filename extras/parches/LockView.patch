@@ -1,0 +1,146 @@
+--- a/LockView.qml	2026-12-30 13:22:51.231975681 -0400
++++ b/LockView.qml	2026-12-30 13:22:51.296811366 -0400
+@@ -1,5 +1,6 @@
+ import QtQuick
+ import QtQuick.Effects
++import Quickshell
+ import qs.Commons
+ import qs.Commons as Commons
+ import qs.Ui
+@@ -23,7 +24,7 @@
+   property bool syncingPasswordText: false
+   property bool viewReady: false
+ 
+-  readonly property string placeholderText: Commons.I18n.t("lock.enterPassword")
++  readonly property string placeholderText: bosque ? "" : Commons.I18n.t("lock.enterPassword")
+   readonly property int fieldWidth: 381
+   readonly property int fieldHeight: 67
+   readonly property int outlineThickness: 3
+@@ -44,6 +45,14 @@
+     ? Border.surfaceSpec("lock", "border-error", Commons.Color.lock.borderError, root.outlineThickness, "border-alpha")
+     : Border.surfaceSpec("lock", "border-active", Commons.Color.lock.borderActive, root.outlineThickness, "border-alpha")
+ 
++  // Bosquedesk: si el tema trae frente/<nombre del fondo>.png (montañas y ciervo recortados),
++  // la hora va detrás de ellos y el paisaje se ve sin desenfocar. Con cualquier otro tema
++  // el bloqueo se ve como el de Omarchy.
++  readonly property string themePath: Quickshell.env("HOME") + "/.local/state/omarchy/current/theme"
++  readonly property string backgroundName: backgroundPath.replace(/^.*\//, "").replace(/\.[^.]*$/, "")
++  readonly property bool bosque: bosqueFront.status === Image.Ready
++  readonly property string displayFont: "Red Hat Display"
++
+   // A video wallpaper shows its still poster: nothing plays behind the lock.
+   readonly property bool video: Util.isVideoPath(root.backgroundPath)
+ 
+@@ -142,6 +151,7 @@
+       anchors.fill: wallpaper
+       source: wallpaper
+       autoPaddingEnabled: false
++      visible: !root.bosque
+       blurEnabled: root.loadBackground && wallpaper.ready
+       blur: 1.0
+       blurMax: 128
+@@ -149,6 +159,52 @@
+       contrast: -0.08
+     }
+ 
++    Item {
++      id: bosqueScene
++      anchors.fill: parent
++      visible: root.bosque
++      readonly property real u: height / 1080
++      readonly property bool noche: root.backgroundName.indexOf("anochecer") >= 0
++      SystemClock { id: bosqueClock; precision: SystemClock.Minutes }
++      Text {
++        anchors.horizontalCenter: parent.horizontalCenter
++        y: Math.round(176 * bosqueScene.u)
++        textFormat: Text.PlainText
++        text: bosqueClock.date.toLocaleDateString(Qt.locale("en_US"), "dddd, MMMM d")
++        color: bosqueScene.noche ? "#ffefdf" : "#5d1a3a"
++        font.family: root.displayFont
++        font.pixelSize: Math.round(27 * bosqueScene.u)
++        font.weight: Font.DemiBold
++      }
++      Text {
++        anchors.horizontalCenter: parent.horizontalCenter
++        y: Math.round(232 * bosqueScene.u + (370 * bosqueScene.u - height) / 2)
++        textFormat: Text.PlainText
++        text: Qt.formatTime(bosqueClock.date, "H:mm")
++        color: bosqueScene.noche ? "#ffd7b0" : "#fff6ea"
++        font.family: root.displayFont
++        font.pixelSize: Math.round(370 * bosqueScene.u)
++        font.weight: Font.ExtraBold
++        font.letterSpacing: -14 * bosqueScene.u
++        font.features: { "tnum": 1 }
++        renderType: Text.CurveRendering
++      }
++      Image {
++        id: bosqueFront
++        anchors.fill: parent
++        source: root.backgroundName ? "file://" + root.themePath + "/frente/" + root.backgroundName + ".png" : ""
++        fillMode: Image.PreserveAspectCrop
++        cache: false
++      }
++      Image {
++        anchors.horizontalCenter: parent.horizontalCenter
++        anchors.bottom: parent.bottom
++        anchors.bottomMargin: Math.round(40 * bosqueScene.u)
++        source: root.bosque ? "file://" + root.themePath + "/presionlab.svg" : ""
++        sourceSize.width: Math.round(176 * bosqueScene.u)
++      }
++    }
++
+     MouseArea {
+       anchors.fill: parent
+       hoverEnabled: true
+@@ -156,16 +212,37 @@
+       onPositionChanged: root.wakeRequested()
+     }
+ 
++    Text {
++      visible: root.bosque
++      textFormat: Text.PlainText
++      anchors.horizontalCenter: parent.horizontalCenter
++      anchors.bottom: inputField.top
++      anchors.bottomMargin: 12
++      text: "Password"
++      color: "#d9b5bc"
++      font.family: root.displayFont
++      font.pixelSize: 16
++      font.weight: Font.Medium
++    }
++
+     BorderSurface {
+       id: inputField
+-      width: root.fieldWidth
+-      height: root.fieldHeight
++      width: root.bosque ? 384 : root.fieldWidth
++      height: root.bosque ? 50 : root.fieldHeight
+       anchors.centerIn: parent
+-      color: Commons.Color.lock.background
+-      borderSpec: root.inputBorderSpec
+-      radius: Style.cornerRadius
++      anchors.verticalCenterOffset: root.bosque ? Math.round(parent.height * 0.346) : 0
++      color: root.bosque ? "transparent" : Commons.Color.lock.background
++      borderSpec: root.bosque ? Border.none() : root.inputBorderSpec
++      radius: root.bosque ? 0 : Style.cornerRadius
+       clip: true
+ 
++      Rectangle {
++        visible: root.bosque
++        anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
++        height: 1
++        color: root.errorState ? Commons.Color.lock.textError : "#ff6a45"
++      }
++
+       transform: Translate {
+         id: shakeTransform
+ 
+@@ -208,7 +285,7 @@
+         cursorVisible: activeFocus && root.showPasswordCursor && text.length > 0
+         cursorDelegate: Rectangle {
+           width: 2
+-          color: Commons.Color.lock.text
++          color: root.bosque ? "#ff6a45" : Commons.Color.lock.text
+           visible: passwordInput.cursorVisible
+         }
+ 

@@ -1,0 +1,69 @@
+#!/bin/bash
+# Bosque: del arranque al escritorio sin que se vea nada en medio.
+# 1. plymouth-quit.service lo corre en lugar de «plymouth quit»: deja a plymouthd trabajando
+#    (la luz sigue caminando) y permite que entre la sesión.
+# 2. Justo antes de Hyprland, ~/.config/uwsm/env.d/20-bosque-entrada avisa y espera. Entonces la
+#    luz termina, esa imagen queda fija y se suelta la tarjeta para que Hyprland la recoja.
+# Si algo no cuadra, plymouthd se cierra y el escritorio entra como siempre.
+set -u
+marca=/run/omarchy-splash-hold/adopt # la que mira Omarchy para seguir con la imagen que ya está
+tarjeta_tomada() { # logind abre la tarjeta cuando entra una sesión
+  local l f; l=$(pidof systemd-logind) || return 1
+  for f in /proc/"$l"/fd/*; do [[ $(readlink "$f") == /dev/dri/card* ]] && return 0; done
+  return 1
+}
+if [[ ${1:-} == suelta ]]; then
+  for _ in {1..150}; do tarjeta_tomada && break; sleep .2; done
+  sleep 1; rm -f "$marca"      # solo la primera sesión sigue con la imagen
+  sleep 9                      # para entonces el escritorio ya se está viendo
+  # Estaba congelado: se cierra de golpe para que no toque ni la tarjeta ni la consola
+  p=$(cat /run/plymouth/pid 2>/dev/null) && [[ $(cat "/proc/$p/comm" 2>/dev/null) == plymouthd ]] && kill -KILL "$p"
+  rm -f /run/plymouth/pid
+  exit 0
+fi
+lista=/run/bosque/lista # existe = ya puede entrar Hyprland
+if [[ ${1:-} != sigue ]]; then
+  plymouth --ping || exit 0
+  # Sin pantalla de entrada por delante (rescate, consola) no hay a quién darle el relevo
+  [[ $(systemctl show -P ActiveState display-manager.service) == active || $(systemctl show -P Job display-manager.service) =~ ^[1-9] ]] || exec plymouth quit
+  [[ $(plymouth-set-default-theme) == bosque ]] || exec plymouth quit
+  # (por su número: después del cambio de raíz ya no se llama «plymouthd» para pidof)
+  p=$(cat /run/plymouth/pid) && [[ -r /proc/$p/stat ]] || exec plymouth quit
+  mkdir -p /run/bosque "${marca%/*}" /run/omarchy-provision-owner; rm -f "$lista"; touch "$marca" /run/bosque/espera
+  systemd-run --quiet --collect --no-block --unit=bosque-sigue /usr/local/bin/bosque-relevo sigue && exit 0
+  rm -rf /run/bosque "$marca" /run/omarchy-provision-owner; exec plymouth quit
+fi
+p=$(cat /run/plymouth/pid) || p=
+# Pase lo que pase, al terminar Hyprland queda con el paso libre
+trap 'rm -f /run/bosque/espera; touch "$lista"' EXIT
+[[ -n $p && -r /proc/$p/stat ]] || { rm -f "$marca"; exit 0; }
+for _ in {1..200}; do # 10 s a lo más
+  compgen -G '/run/user/*/bosque-entra' >/dev/null && break
+  pidof -q Hyprland && break
+  sleep .05
+done
+timeout 1 plymouth update --status=bosque-termina
+sleep 1 # lo que tarda la luz en llegar al borde
+timeout 3 plymouth deactivate
+# Congelado sigue sosteniendo la imagen, y no puede volver a agarrar la tarjeta. Aun
+# después de «deactivate» puede seguir siendo su dueño, y Hyprland no entraría: se le
+# quita aquí. Si no se logra, se cierra de golpe y el escritorio entra como siempre.
+kill -STOP "$p"
+if ! python3 -I - "$p" <<'P'
+import ctypes, errno, fcntl, os, sys
+p = int(sys.argv[1]); libc = ctypes.CDLL(None, use_errno=True); pf = os.pidfd_open(p); n = 0
+for f in os.listdir(f"/proc/{p}/fd"):
+    if not os.readlink(f"/proc/{p}/fd/{f}").startswith("/dev/dri/card"): continue
+    d = libc.syscall(438, pf, int(f), 0)  # pidfd_getfd: el mismo archivo que tiene abierto plymouthd
+    if d < 0: sys.exit("no pude abrir la tarjeta de plymouthd")
+    n += 1
+    try: fcntl.ioctl(d, 0x641F); print("tarjeta soltada")  # DRM_IOCTL_DROP_MASTER
+    except OSError as e:
+        if e.errno != errno.EINVAL: sys.exit(f"no la suelta: {e}")
+        print("ya estaba suelta")
+sys.exit(0 if n else "plymouthd no tiene tarjeta")
+P
+then
+  kill -KILL "$p"; rm -f "$marca" /run/plymouth/pid; exit 0
+fi
+systemd-run --quiet --collect --no-block --unit=bosque-suelta /usr/local/bin/bosque-relevo suelta || { kill -KILL "$p"; rm -f "$marca" /run/plymouth/pid; }

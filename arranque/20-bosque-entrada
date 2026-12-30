@@ -1,0 +1,13 @@
+# Bosque: la luz del arranque sigue caminando hasta aquí. Avisa que ya va a entrar Hyprland y
+# espera a que termine y suelte la pantalla (5 s a lo más; ver arranque/relevo/bosque-relevo).
+if [ -e /run/bosque/espera ] && [ -n "$XDG_RUNTIME_DIR" ]; then
+  : > "$XDG_RUNTIME_DIR/bosque-entra"
+  _bosque=0
+  while [ ! -e /run/bosque/lista ] && [ "$_bosque" -lt 100 ]; do sleep .05; _bosque=$((_bosque + 1)); done
+  rm -f "$XDG_RUNTIME_DIR/bosque-entra"; unset _bosque
+fi
+# Bosque: al entrar, la cubierta de Omarchy muestra el último cuadro del arranque
+# en lugar de su logo (omarchy-launch-shell recoge esta imagen y la borra).
+if [ -d /run/omarchy-provision-owner ] && [ -f "$HOME/.local/share/bosque/amanecer.png" ]; then
+  cp -f "$HOME/.local/share/bosque/amanecer.png" "$HOME/.local/state/omarchy/setup-cover.png" 2>/dev/null || :
+fi

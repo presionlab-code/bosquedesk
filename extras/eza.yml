@@ -1,0 +1,142 @@
+# Bosque: eza (ls) en grises con acento rojo
+colourful: false
+
+filekinds:
+  normal: {foreground: "#ffefdf"}
+  directory: {foreground: "#ffc247", is_bold: true}
+  symlink: {foreground: "#d9b5bc", is_italic: true}
+  pipe: {foreground: "#a07a8c"}
+  block_device: {foreground: "#d9b5bc"}
+  char_device: {foreground: "#d9b5bc"}
+  socket: {foreground: "#a07a8c"}
+  special: {foreground: "#a07a8c"}
+  executable: {foreground: "#ff6a45", is_bold: true}
+  mount_point: {foreground: "#ffc247", is_underline: true}
+
+perms:
+  user_read: {foreground: "#ffefdf"}
+  user_write: {foreground: "#ff6a45"}
+  user_execute_file: {foreground: "#ff6a45", is_bold: true}
+  user_execute_other: {foreground: "#d9b5bc"}
+  group_read: {foreground: "#a07a8c"}
+  group_write: {foreground: "#c8303a"}
+  group_execute: {foreground: "#a07a8c"}
+  other_read: {foreground: "#7a4a63"}
+  other_write: {foreground: "#c8303a"}
+  other_execute: {foreground: "#7a4a63"}
+  special_user_file: {foreground: "#ff6a45"}
+  special_other: {foreground: "#a07a8c"}
+  attribute: {foreground: "#a07a8c"}
+
+size:
+  major: {foreground: "#d9b5bc"}
+  minor: {foreground: "#a07a8c"}
+  number_byte: {foreground: "#d9b5bc"}
+  number_kilo: {foreground: "#d9b5bc"}
+  number_mega: {foreground: "#ffefdf"}
+  number_giga: {foreground: "#ffc247"}
+  number_huge: {foreground: "#ff6a45"}
+  unit_byte: {foreground: "#a07a8c"}
+  unit_kilo: {foreground: "#a07a8c"}
+  unit_mega: {foreground: "#a07a8c"}
+  unit_giga: {foreground: "#a07a8c"}
+  unit_huge: {foreground: "#ff6a45"}
+
+users:
+  user_you: {foreground: "#ffefdf"}
+  user_root: {foreground: "#ff6a45"}
+  user_other: {foreground: "#a07a8c"}
+  group_yours: {foreground: "#d9b5bc"}
+  group_other: {foreground: "#a07a8c"}
+  group_root: {foreground: "#ff6a45"}
+
+links:
+  normal: {foreground: "#d9b5bc"}
+  multi_link_file: {foreground: "#ff6a45"}
+
+git:
+  new: {foreground: "#ffefdf"}
+  modified: {foreground: "#ff6a45"}
+  deleted: {foreground: "#c8303a"}
+  renamed: {foreground: "#d9b5bc"}
+  typechange: {foreground: "#d9b5bc"}
+  ignored: {foreground: "#7a4a63"}
+  conflicted: {foreground: "#ff6a45", is_bold: true}
+
+git_repo:
+  branch_main: {foreground: "#ffefdf"}
+  branch_other: {foreground: "#d9b5bc"}
+  git_clean: {foreground: "#a07a8c"}
+  git_dirty: {foreground: "#ff6a45"}
+
+file_type:
+  image: {foreground: "#ffefdf"}
+  video: {foreground: "#ffefdf"}
+  music: {foreground: "#ffefdf"}
+  lossless: {foreground: "#ffefdf"}
+  crypto: {foreground: "#ff6a45"}
+  document: {foreground: "#ffefdf"}
+  compressed: {foreground: "#d9b5bc"}
+  temp: {foreground: "#7a4a63"}
+  compiled: {foreground: "#a07a8c"}
+  build: {foreground: "#ffc247", is_underline: true}
+  source: {foreground: "#ffefdf"}
+
+punctuation: {foreground: "#7a4a63"}
+date: {foreground: "#a07a8c"}
+inode: {foreground: "#a07a8c"}
+blocks: {foreground: "#a07a8c"}
+header: {foreground: "#d9b5bc", is_underline: true}
+octal: {foreground: "#a07a8c"}
+flags: {foreground: "#a07a8c"}
+
+symlink_path: {foreground: "#d9b5bc"}
+control_char: {foreground: "#ff6a45"}
+broken_symlink: {foreground: "#ff6a45", is_underline: true}
+broken_path_overlay: {foreground: "#c8303a"}
+
+# Ícono de carpeta en naranja con el nombre en claro. eza no deja dar color al ícono
+# por tipo (solo por nombre o extensión): aquí van las carpetas más comunes.
+filenames:
+  ".config": {icon: {style: {foreground: "#ff6a45"}}}
+  ".git": {icon: {style: {foreground: "#ff6a45"}}}
+  ".local": {icon: {style: {foreground: "#ff6a45"}}}
+  "Desktop": {icon: {style: {foreground: "#ff6a45"}}}
+  "Documents": {icon: {style: {foreground: "#ff6a45"}}}
+  "Downloads": {icon: {style: {foreground: "#ff6a45"}}}
+  "Escritorio": {icon: {style: {foreground: "#ff6a45"}}}
+  "Descargas": {icon: {style: {foreground: "#ff6a45"}}}
+  "Documentos": {icon: {style: {foreground: "#ff6a45"}}}
+  "Imágenes": {icon: {style: {foreground: "#ff6a45"}}}
+  "Music": {icon: {style: {foreground: "#ff6a45"}}}
+  "Música": {icon: {style: {foreground: "#ff6a45"}}}
+  "Pictures": {icon: {style: {foreground: "#ff6a45"}}}
+  "Plantillas": {icon: {style: {foreground: "#ff6a45"}}}
+  "Projects": {icon: {style: {foreground: "#ff6a45"}}}
+  "Proyectos": {icon: {style: {foreground: "#ff6a45"}}}
+  "Public": {icon: {style: {foreground: "#ff6a45"}}}
+  "Público": {icon: {style: {foreground: "#ff6a45"}}}
+  "Screenshots": {icon: {style: {foreground: "#ff6a45"}}}
+  "Templates": {icon: {style: {foreground: "#ff6a45"}}}
+  "Videos": {icon: {style: {foreground: "#ff6a45"}}}
+  "Vídeos": {icon: {style: {foreground: "#ff6a45"}}}
+  "Work": {icon: {style: {foreground: "#ff6a45"}}}
+  "assets": {icon: {style: {foreground: "#ff6a45"}}}
+  "bin": {icon: {style: {foreground: "#ff6a45"}}}
+  "build": {icon: {style: {foreground: "#ff6a45"}}}
+  "config": {icon: {style: {foreground: "#ff6a45"}}}
+  "dist": {icon: {style: {foreground: "#ff6a45"}}}
+  "docs": {icon: {style: {foreground: "#ff6a45"}}}
+  "etc": {icon: {style: {foreground: "#ff6a45"}}}
+  "icons": {icon: {style: {foreground: "#ff6a45"}}}
+  "images": {icon: {style: {foreground: "#ff6a45"}}}
+  "include": {icon: {style: {foreground: "#ff6a45"}}}
+  "lib": {icon: {style: {foreground: "#ff6a45"}}}
+  "node_modules": {icon: {style: {foreground: "#ff6a45"}}}
+  "plugins": {icon: {style: {foreground: "#ff6a45"}}}
+  "public": {icon: {style: {foreground: "#ff6a45"}}}
+  "scripts": {icon: {style: {foreground: "#ff6a45"}}}
+  "share": {icon: {style: {foreground: "#ff6a45"}}}
+  "src": {icon: {style: {foreground: "#ff6a45"}}}
+  "test": {icon: {style: {foreground: "#ff6a45"}}}
+  "tests": {icon: {style: {foreground: "#ff6a45"}}}

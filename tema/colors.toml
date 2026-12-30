@@ -1,0 +1,35 @@
+mode = "dark"
+
+# Bosquedesk: el ciruela de los pinos, el crema del cielo y el naranja de las montañas
+accent = "#ff6a45"
+selection = "#5a2447"
+muted = "#a07a8c"
+
+background = "#260b20"
+dark_background = "#1c0718"
+darker_background = "#130410"
+lighter_background = "#421733"
+
+foreground = "#ffefdf"
+dark_foreground = "#d9b5bc"
+light_foreground = "#fff4e9"
+bright_foreground = "#ffffff"
+
+active_border_color = "#ff6a45"
+active_tab_background = "#421733"
+
+red = "#ff4d3d"
+yellow = "#ffc247"
+orange = "#ff8a3c"
+green = "#a3bf6b"
+cyan = "#6fbfb2"
+blue = "#84a9e0"
+magenta = "#d67bb0"
+brown = "#a8604a"
+
+bright_red = "#ff8370"
+bright_yellow = "#ffd98a"
+bright_green = "#c3da93"
+bright_cyan = "#9ddbd0"
+bright_blue = "#b0c9f0"
+bright_magenta = "#eba6cd"

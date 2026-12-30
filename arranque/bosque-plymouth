@@ -1,0 +1,9 @@
+#!/bin/bash
+# Bosque: algunas actualizaciones devuelven el arranque al tema de Omarchy. Esto lo regresa a Bosque.
+set -euo pipefail
+[[ -d /usr/share/plymouth/themes/bosque ]] || exit 0
+if [[ $(plymouth-set-default-theme) != bosque ]]; then
+  plymouth-set-default-theme bosque
+  echo "Bosque: reconstruyendo la imagen de arranque"
+  omarchy-boot-rebuild
+fi

@@ -1,0 +1,10 @@
+#!/bin/bash
+# Bosquedesk by PRESIONLAB: lo mismo que está en el menú, desde la terminal.
+r="$HOME/.local/share/bosquedesk/repo"
+case ${1:-} in
+  actualizar|update) shift; exec bash "$r/instalar.sh" --actualizar "$@" ;;
+  quitar|remove) exec bash "$r/instalar.sh" --quitar ;;
+  cuando|when) exec "$HOME/.local/bin/bosquedesk-cielo" --cuando ;;
+  version) cat "$r/VERSION" ;;
+  *) echo "bosquedesk actualizar | quitar | cuando | version"; echo "bosquedesk update     | remove | when   | version" ;;
+esac

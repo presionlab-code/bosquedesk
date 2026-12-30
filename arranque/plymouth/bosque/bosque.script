@@ -1,0 +1,399 @@
+# Bosque: al encender, el ciervo de noche, la contraseña del disco y una luz que recorre
+# las montañas mientras arranca; al apagar, anochecer.
+# Capas hechas a 1920x1080; en otra pantalla se agrandan hasta cubrirla.
+
+Window.SetBackgroundTopColor(0.043, 0.012, 0.071);
+Window.SetBackgroundBottomColor(0.02, 0.0, 0.08);
+
+W = Window.GetWidth();
+H = Window.GetHeight();
+k = W / 1920;
+if (H / 1080 > k) k = H / 1080;
+ox = Math.Int((W - 1920 * k) / 2);
+oy = Math.Int((H - 1080 * k) / 2);
+
+mode = Plymouth.GetMode();
+apagando = 0;
+if (mode == "shutdown" || mode == "reboot") apagando = 1;
+
+fun capa(archivo, x, y, z) {
+  local.i = Image(archivo);
+  if (k != 1) i = i.Scale(Math.Int(i.GetWidth() * k + 0.5), Math.Int(i.GetHeight() * k + 0.5));
+  local.s = Sprite(i);
+  s.SetPosition(ox + Math.Int(x * k), oy + Math.Int(y * k), z);
+  return s;
+}
+
+# Al apagar, el paisaje de día se va borrando sobre el oscuro. El sol
+# baja entre el cielo y las montañas: por eso ese pedazo de montaña va repetido encima.
+alba = capa("alba.png", 0, 0, 1);
+if (apagando) {
+  dia = capa("dia.png", 0, 0, 2);
+  borde_alba = capa("borde-alba.png", 34, 437, 4);
+  borde_dia = capa("borde-dia.png", 34, 437, 5);
+  sol = capa("sol.png", 34, 333, 3);
+}
+negro.image = Image("negro.png").Scale(W, H);
+negro.sprite = Sprite(negro.image);
+negro.sprite.SetPosition(0, 0, 20000);
+negro.sprite.SetOpacity(0);
+
+# luz: 0 = oscuro, 1 = día. Al encender se queda en 0.
+fun pinta(luz) {
+  local.e = luz * luz * (3 - 2 * luz);
+  dia.SetOpacity(e);
+  borde_dia.SetOpacity(e);
+  local.o = luz * 3;
+  if (o > 1) o = 1;
+  local.y = Math.Int(333 - 110 * e);
+  sol.SetPosition(ox + Math.Int(34 * k), oy + Math.Int(y * k), 3);
+  sol.SetOpacity(o);
+}
+
+luz = apagando;
+meta = 0;
+dura = 2.2;           # segundos que tarda en anochecer
+noche = 0;
+tic = 0;
+ahora = 0;            # reloj real, cuando el sistema lo da
+antes = 0;
+if (apagando) pinta(luz);
+
+fun reloj(tiempo, progreso) {
+  global.ahora = tiempo;
+}
+Plymouth.SetBootProgressFunction(reloj);
+
+#----------------------------------------- La luz del horizonte ---------------------------------
+# luz.png es el borde de las montañas ya encendido, cortado en tiras de 12 puntos que se
+# van prendiendo; punta.png es la cabeza de la luz. El ciervo y los pinos van encima.
+va = 0;               # 1 = la contraseña ya entró y la luz camina
+fin = 0;              # 1 = el escritorio está por entrar: la luz termina el recorrido
+donde = -60;          # por dónde va la cabeza
+total = 160;
+prendida = 0;         # cuántos tramos van encendidos
+if (!apagando) {
+  tira.entera = Image("luz.png");
+  if (k != 1) tira.entera = tira.entera.Scale(Math.Int(1920 * k + 0.5), Math.Int(300 * k + 0.5));
+  for (i = 0; i < total; i++) {
+    tira.x = Math.Int(i * 12 * k);
+    tira.w = Math.Int((i + 1) * 12 * k) - tira.x;
+    tiras[i] = Sprite(tira.entera.Crop(tira.x, 0, tira.w, tira.entera.GetHeight()));
+    tiras[i].SetPosition(ox + tira.x, oy + Math.Int(420 * k), 2);
+    tiras[i].SetOpacity(0);
+  }
+  punta = capa("punta.png", -96, 420, 3);
+  punta.SetOpacity(0);
+  frente = capa("frente.png", 1200, 420, 4);
+}
+cresta[0] = 571;
+cresta[1] = 570;
+cresta[2] = 570;
+cresta[3] = 569;
+cresta[4] = 567;
+cresta[5] = 565;
+cresta[6] = 564;
+cresta[7] = 563;
+cresta[8] = 566;
+cresta[9] = 571;
+cresta[10] = 572;
+cresta[11] = 576;
+cresta[12] = 580;
+cresta[13] = 581;
+cresta[14] = 584;
+cresta[15] = 586;
+cresta[16] = 590;
+cresta[17] = 592;
+cresta[18] = 592;
+cresta[19] = 590;
+cresta[20] = 589;
+cresta[21] = 588;
+cresta[22] = 586;
+cresta[23] = 585;
+cresta[24] = 583;
+cresta[25] = 581;
+cresta[26] = 583;
+cresta[27] = 584;
+cresta[28] = 586;
+cresta[29] = 587;
+cresta[30] = 588;
+cresta[31] = 588;
+cresta[32] = 592;
+cresta[33] = 592;
+cresta[34] = 590;
+cresta[35] = 589;
+cresta[36] = 587;
+cresta[37] = 586;
+cresta[38] = 586;
+cresta[39] = 586;
+cresta[40] = 587;
+cresta[41] = 588;
+cresta[42] = 588;
+cresta[43] = 586;
+cresta[44] = 583;
+cresta[45] = 581;
+cresta[46] = 577;
+cresta[47] = 574;
+cresta[48] = 570;
+cresta[49] = 566;
+cresta[50] = 566;
+cresta[51] = 563;
+cresta[52] = 559;
+cresta[53] = 556;
+cresta[54] = 552;
+cresta[55] = 547;
+cresta[56] = 542;
+cresta[57] = 536;
+cresta[58] = 533;
+cresta[59] = 530;
+cresta[60] = 525;
+cresta[61] = 522;
+cresta[62] = 526;
+cresta[63] = 530;
+cresta[64] = 535;
+cresta[65] = 538;
+cresta[66] = 539;
+cresta[67] = 542;
+cresta[68] = 546;
+cresta[69] = 549;
+cresta[70] = 550;
+cresta[71] = 553;
+cresta[72] = 555;
+cresta[73] = 553;
+cresta[74] = 545;
+cresta[75] = 538;
+cresta[76] = 531;
+cresta[77] = 524;
+cresta[78] = 516;
+cresta[79] = 507;
+cresta[80] = 501;
+cresta[81] = 493;
+cresta[82] = 485;
+cresta[83] = 478;
+cresta[84] = 479;
+cresta[85] = 490;
+cresta[86] = 498;
+cresta[87] = 505;
+cresta[88] = 513;
+cresta[89] = 524;
+cresta[90] = 531;
+cresta[91] = 538;
+cresta[92] = 545;
+cresta[93] = 552;
+cresta[94] = 557;
+cresta[95] = 563;
+cresta[96] = 566;
+cresta[97] = 565;
+cresta[98] = 570;
+cresta[99] = 574;
+cresta[100] = 578;
+cresta[101] = 584;
+cresta[102] = 587;
+cresta[103] = 592.7;
+cresta[104] = 596.7;
+cresta[105] = 600.3;
+cresta[106] = 604.0;
+cresta[107] = 606.3;
+cresta[108] = 606.1;
+cresta[109] = 605.3;
+cresta[110] = 602.6;
+cresta[111] = 599.8;
+cresta[112] = 596.7;
+cresta[113] = 592.7;
+cresta[114] = 589.5;
+cresta[115] = 585.5;
+cresta[116] = 584.1;
+cresta[117] = 580.2;
+cresta[118] = 575.5;
+cresta[119] = 573;
+cresta[120] = 566;
+cresta[121] = 561;
+cresta[122] = 564;
+cresta[123] = 567;
+cresta[124] = 565;
+cresta[125] = 568;
+cresta[126] = 565;
+cresta[127] = 566;
+cresta[128] = 563;
+cresta[129] = 559;
+cresta[130] = 558;
+cresta[131] = 564;
+cresta[132] = 572;
+cresta[133] = 571;
+cresta[134] = 578;
+cresta[135] = 585;
+cresta[136] = 591;
+cresta[137] = 591;
+cresta[138] = 593;
+cresta[139] = 594;
+cresta[140] = 596;
+cresta[141] = 596;
+cresta[142] = 603;
+cresta[143] = 604;
+cresta[144] = 605;
+cresta[145] = 610;
+cresta[146] = 614;
+cresta[147] = 618;
+cresta[148] = 620;
+cresta[149] = 625;
+cresta[150] = 628;
+cresta[151] = 630;
+cresta[152] = 633;
+cresta[153] = 635;
+cresta[154] = 638;
+cresta[155] = 636;
+cresta[156] = 635;
+cresta[157] = 633;
+cresta[158] = 632;
+cresta[159] = 631;
+cresta[160] = 624;
+cresta[161] = 624;
+cresta[162] = 624;
+cresta[163] = 624;
+cresta[164] = 624;
+cresta[165] = 624;
+cresta[166] = 624;
+
+fun horizonte(paso) {
+  if (donde >= 1980) return;
+  local.v = 300;                      # puntos por segundo
+  if (donde > 1450) v = 300 * (1900 - donde) / 450;  # espera cerca del final…
+  if (v < 14) v = 14;
+  if (donde > 1840) v = 0;
+  if (fin) {                          # …hasta que avisan que ya entra el escritorio
+    v = (1990 - donde) * 5;
+    if (v < 900) v = 900;
+  }
+  if (v == 0) return;
+  global.donde = donde + v * paso;
+  if (donde > 1980) global.donde = 1980;
+  local.t = Math.Int((donde + 6) / 12);
+  local.y = cresta[166];
+  if (donde < 0) y = cresta[0];
+  else if (donde < 1980) {
+    local.n = Math.Int(donde / 12);
+    y = cresta[n] + (cresta[n + 1] - cresta[n]) * (donde / 12 - n);
+  }
+  punta.SetPosition(ox + Math.Int((donde - 48) * k), oy + Math.Int((y - 48) * k), 3);
+  punta.SetOpacity(1);
+  # Solo se tocan los tramos que la cabeza acaba de pasar, una vez cada uno: pintar más ahoga el arranque
+  for (i = prendida; i < t && i < total; i++) tiras[i].SetOpacity(1);
+  if (t > prendida) global.prendida = t;
+}
+
+fun estado(texto) {
+  if (texto == "bosque-termina") global.fin = 1;
+}
+Plymouth.SetUpdateStatusFunction(estado);
+
+# Nada que pintar mientras no haya qué mover: no le quita fuerza al arranque.
+fun cada_tic() {
+  global.tic++;
+  local.paso = 0.02;
+  if (ahora > 0) paso = ahora - antes;
+  if (!apagando) {
+    global.antes = ahora;
+    if (paso > 0.1) paso = 0.1;
+    if (va && paso > 0) horizonte(paso);
+    return;
+  }
+  if (tic % 2) return;
+  if (!(ahora > 0)) paso = 0.04;
+  global.antes = ahora;
+  if (paso > 0.3) paso = 0.3;
+  paso = paso / dura;
+  if (paso <= 0) return;
+  if (luz > meta) {
+    global.luz = luz - paso;
+    if (luz < meta) global.luz = meta;
+    pinta(luz);
+  } else if (noche < 1) {
+    global.noche = noche + paso * 4;
+    if (noche > 1) global.noche = 1;
+    negro.sprite.SetOpacity(noche);
+  }
+}
+Plymouth.SetRefreshFunction(cada_tic);
+
+#----------------------------------------- Contraseña del disco --------------------------------
+
+fun centrada(archivo, y) {
+  local.i = Image(archivo);
+  local.s = Sprite(i);
+  s.SetPosition(Math.Int(W / 2 - i.GetWidth() / 2), oy + Math.Int(y * k), 10001);
+  s.SetOpacity(0);
+  return s;
+}
+
+etiqueta = centrada("contrasena.png", 640);
+otra_vez = centrada("otra-vez.png", 640);
+raya = centrada("raya.png", 715);
+cursor = centrada("cursor.png", 681);
+punto = Image("punto.png");
+puntos = [];
+pedida = 0;
+contestada = 0;
+
+fun esconde() {
+  etiqueta.SetOpacity(0);
+  otra_vez.SetOpacity(0);
+  raya.SetOpacity(0);
+  cursor.SetOpacity(0);
+  for (i = 0; puntos[i]; i++) puntos[i].SetOpacity(0);
+}
+
+fun normal() {
+  esconde();
+  if (pedida) {
+    global.contestada = 1;
+    global.pedida = 0;
+    if (!apagando) global.va = 1;
+  }
+}
+
+fun contrasena(texto, cuantos) {
+  global.pedida = 1;
+  if (va) { # no era: la luz vuelve a empezar
+    global.va = 0;
+    global.donde = -60;
+    global.prendida = 0;
+    punta.SetOpacity(0);
+    for (i = 0; i < total; i++) tiras[i].SetOpacity(0);
+  }
+  if (contestada && cuantos == 0) {
+    otra_vez.SetOpacity(1);
+    etiqueta.SetOpacity(0);
+  } else {
+    etiqueta.SetOpacity(1);
+    otra_vez.SetOpacity(0);
+  }
+  raya.SetOpacity(1);
+  for (i = 0; puntos[i]; i++) puntos[i].SetOpacity(0);
+  if (cuantos > 18) cuantos = 18;
+  x = Math.Int(W / 2 - (cuantos * 19 + 2) / 2);
+  y = oy + Math.Int(692 * k);
+  for (i = 0; i < cuantos; i++) {
+    if (!puntos[i]) puntos[i] = Sprite(punto);
+    puntos[i].SetPosition(x + i * 19, y - 4, 10002);
+    puntos[i].SetOpacity(1);
+  }
+  cursor.SetPosition(x + cuantos * 19, y - 11, 10002);
+  cursor.SetOpacity(1);
+}
+
+Plymouth.SetDisplayNormalFunction(normal);
+Plymouth.SetDisplayPasswordFunction(contrasena);
+
+#----------------------------------------- Mensajes del sistema --------------------------------
+
+aviso = Sprite();
+aviso.SetPosition(10, 10, 10000);
+fun muestra(texto) {
+  aviso.SetImage(Image.Text(texto, 0.85, 0.71, 0.74));
+  aviso.SetOpacity(1);
+}
+fun oculta(texto) {
+  aviso.SetOpacity(0);
+}
+Plymouth.SetDisplayMessageFunction(muestra);
+Plymouth.SetHideMessageFunction(oculta);

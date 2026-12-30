@@ -1,0 +1,9 @@
+[Plymouth Theme]
+Name=Bosque
+Description=Bosque: contraseña del disco, amanecer al encender y anochecer al apagar.
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/bosque
+ScriptFile=/usr/share/plymouth/themes/bosque/bosque.script
+ConsoleLogBackgroundColor=0x0b0312

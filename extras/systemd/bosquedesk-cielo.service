@@ -1,0 +1,7 @@
+[Unit]
+Description=Bosquedesk: fondo según el sol
+
+[Service]
+Type=oneshot
+Environment=OMARCHY_PATH=/usr/share/omarchy PATH=/usr/share/omarchy/bin:/usr/local/bin:/usr/bin
+ExecStart=%h/.local/bin/bosquedesk-cielo
